@@ -1,83 +1,177 @@
-import { Bell, Search, ChevronRight } from "lucide-react";
+import { Bell, Search, ChevronRight, Database, Moon, Sun } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 import { navigation } from "../../config/navigation";
+import { useDataset } from "../../hooks/useDataset";
+import { useToast } from "../../hooks/useToast";
+import { useTheme } from "../../hooks/useTheme";
 
 function Header() {
   const location = useLocation();
+  const { datasets, activeDataset, switchActiveDataset, isSwitchingDataset } =
+    useDataset();
+  const { showToast } = useToast();
+  const { isDark, toggleTheme } = useTheme();
 
-  // Find exact or parent nav item match
   const currentItem = navigation.find(
-    (item) => location.pathname === item.path || location.pathname.startsWith(item.path + "/")
+    (item) =>
+      location.pathname === item.path ||
+      location.pathname.startsWith(item.path + "/")
   );
 
-  let title = currentItem ? currentItem.label : "Application";
-  let description = currentItem ? currentItem.description : "Manage your business intelligence.";
+  const title = currentItem ? currentItem.label : "Application";
+  let description = currentItem
+    ? currentItem.description
+    : "Manage your business intelligence.";
   let subTitle = "";
 
   if (location.pathname === "/app/decision/what-if") {
     subTitle = "What-If Simulator";
-    description = "Test business scenarios, change variables, and compare projected outcomes.";
+    description =
+      "Test business scenarios, change variables, and compare projected outcomes.";
   } else if (location.pathname === "/app/decision/guide") {
     subTitle = "Decision Guide";
-    description = "Describe a business problem and receive AI-powered decision recommendations.";
+    description =
+      "Describe a business problem and receive AI-powered decision recommendations.";
+  }
+
+  async function handleQuickSwitch(datasetId: string) {
+    if (!datasetId || datasetId === activeDataset?.dataset_id) return;
+    try {
+      const activated = await switchActiveDataset(datasetId);
+      showToast({
+        tone: "success",
+        title: "Active dataset switched",
+        description: `Switched to "${activated.filename}".`,
+      });
+    } catch (err: unknown) {
+      showToast({
+        tone: "error",
+        title: "Failed to switch dataset",
+        description: err instanceof Error ? err.message : "Unexpected error.",
+      });
+    }
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#252529] bg-[#0B0B0D] px-8 py-5 backdrop-blur-md">
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+    <header className="glass-panel sticky top-0 z-30 border-x-0 border-t-0 border-b px-6 py-3.5 md:px-8">
+      <div className="mx-auto flex max-w-[1380px] flex-col justify-between gap-3 md:flex-row md:items-center">
         {/* Left / Title & Breadcrumbs */}
         <div>
-          <div className="flex items-center gap-1.5 text-xs font-medium text-[#9A9A9A]">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-[#87939A]">
             <Link
               to="/workspace"
-              className="rounded-md px-1.5 py-0.5 font-medium text-[#9A9A9A] transition-colors hover:bg-[#17181B] hover:text-[#FF3B30] focus:outline-none focus:ring-2 focus:ring-red-500/40"
+              className="rounded px-1 py-0.5 text-[#536471] transition-colors hover:text-[#315CFF] dark:text-[#87939A] dark:hover:text-[#7896FF] focus:outline-none focus:ring-2 focus:ring-[#315CFF]/35"
               title="Go to Workspace Launcher"
             >
               Workspace
             </Link>
 
-            <ChevronRight size={14} className="text-slate-600" />
+            <ChevronRight size={13} className="text-[#87939A]" />
 
-            <span className="font-semibold text-[#F5F5F5]">{title}</span>
+            <span className="font-semibold text-[#172A3A] dark:text-[#FFFFFF]">
+              {title}
+            </span>
 
             {subTitle && (
               <>
-                <ChevronRight size={14} className="text-slate-600" />
-                <span className="font-semibold text-[#FF3B30]">{subTitle}</span>
+                <ChevronRight size={13} className="text-[#87939A]" />
+                <span className="font-semibold text-[#315CFF] dark:text-[#7896FF]">
+                  {subTitle}
+                </span>
               </>
             )}
           </div>
 
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#F5F5F5]">
-            {subTitle || title}
-          </h1>
-
-          <p className="mt-0.5 text-xs text-[#9A9A9A]">{description}</p>
+          <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <h1 className="text-lg font-extrabold tracking-tight text-[#172A3A] dark:text-[#FFFFFF] sm:text-xl">
+              {subTitle || title}
+            </h1>
+            <p className="hidden text-xs text-[#87939A] xl:block">{description}</p>
+          </div>
         </div>
 
         {/* Right / Quick Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {datasets.length > 1 ? (
+            <div className="hidden sm:flex items-center gap-2 rounded-lg border border-[#172A3A]/12 bg-[#FFFFFF] px-3 py-1.5 text-xs text-[#172A3A] dark:border-white/[0.1] dark:bg-[#172A3A] dark:text-[#FFFFFF]">
+              <Database size={13} className="shrink-0 text-[#315CFF] dark:text-[#7896FF]" />
+              <select
+                value={activeDataset?.dataset_id ?? ""}
+                onChange={(e) => void handleQuickSwitch(e.target.value)}
+                disabled={isSwitchingDataset}
+                aria-label="Switch active dataset"
+                className="max-w-[180px] bg-transparent text-xs font-semibold text-[#172A3A] dark:text-[#FFFFFF] outline-none"
+              >
+                {!activeDataset && <option value="">Select dataset...</option>}
+                {datasets.map((d) => (
+                  <option
+                    key={d.dataset_id}
+                    value={d.dataset_id}
+                    className="bg-[#FFFFFF] text-[#172A3A] dark:bg-[#172A3A] dark:text-[#FFFFFF]"
+                  >
+                    {d.filename} ({d.rows.toLocaleString()} rows)
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : activeDataset ? (
+            <Link
+              to="/app/upload"
+              className="hidden sm:inline-flex items-center gap-2 rounded-lg border border-[#172A3A]/12 bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#172A3A] transition hover:border-[#315CFF]/40 dark:border-white/[0.1] dark:bg-[#172A3A] dark:text-[#FFFFFF]"
+              title={`Active dataset: ${activeDataset.filename} (${activeDataset.rows.toLocaleString()} rows)`}
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[#315CFF]" />
+              <Database size={13} className="text-[#315CFF] dark:text-[#7896FF]" />
+              <span className="max-w-[150px] truncate font-semibold">
+                {activeDataset.filename}
+              </span>
+              <span className="text-[#87939A]">
+                ({activeDataset.rows.toLocaleString()})
+              </span>
+            </Link>
+          ) : null}
+
           {/* Search Bar */}
-          <div className="flex items-center gap-2.5 rounded-xl border border-[#252529] bg-[#111214] px-3.5 py-2 text-xs shadow-2xs focus-within:border-[#E63946] focus-within:bg-[#17181B]">
-            <Search size={16} className="text-slate-500" />
+          <div className="glass-input flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs">
+            <Search size={14} className="text-[#87939A]" />
             <input
               type="text"
               placeholder="Search tools, datasets..."
-              className="w-44 bg-transparent text-[#F5F5F5] outline-none placeholder:text-slate-500 md:w-56"
+              className="w-36 bg-transparent text-[#172A3A] dark:text-[#FFFFFF] outline-none placeholder:text-[#87939A] md:w-44"
             />
           </div>
 
-          {/* Notification Button */}
+          {/* Warm Ivory / Midnight Navy Theme Toggle */}
           <button
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#252529] bg-[#111214] text-[#9A9A9A] shadow-2xs transition hover:bg-[#17181B] hover:text-[#F5F5F5]"
-            aria-label="Notifications"
+            type="button"
+            onClick={toggleTheme}
+            className="btn-glass-secondary flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-[#172A3A] dark:text-[#FFFFFF]"
+            aria-label={
+              isDark
+                ? "Switch to Warm Ivory light mode"
+                : "Switch to Midnight Navy dark mode"
+            }
+            title={isDark ? "Warm Ivory (Light)" : "Midnight Navy (Dark)"}
           >
-            <Bell size={18} />
+            {isDark ? (
+              <Sun size={14} className="text-[#F28C6B]" />
+            ) : (
+              <Moon size={14} className="text-[#315CFF]" />
+            )}
+            <span className="hidden lg:inline">{isDark ? "Light" : "Dark"}</span>
           </button>
 
-          {/* Avatar */}
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E63946] text-xs font-bold text-white shadow-xs">
+          {/* Notification Button */}
+          <button
+            className="btn-glass-secondary flex h-8 w-8 items-center justify-center rounded-lg text-[#536471] hover:text-[#172A3A] dark:text-[#87939A] dark:hover:text-[#FFFFFF]"
+            aria-label="Notifications"
+          >
+            <Bell size={15} />
+          </button>
+
+          {/* Monogram Avatar */}
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#172A3A] text-xs font-bold text-[#FFFFFF] dark:bg-[#315CFF]">
             PS
           </div>
         </div>
@@ -86,4 +180,4 @@ function Header() {
   );
 }
 
-export default Header;
+export default Header;

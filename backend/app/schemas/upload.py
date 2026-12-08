@@ -1,21 +1,12 @@
 from pydantic import BaseModel
 from typing import Any
+from app.schemas.datasets import DatasetProfileDetail
 
 
-class UploadResponse(BaseModel):
-    filename: str
+class UploadResponse(DatasetProfileDetail):
+    pass
 
-    rows: int
-    columns: int
 
-    column_names: list[str]
-
-    numeric_columns: list[str]
-
-    categorical_columns: list[str]
-
-    missing_values: dict[str, int]
-
-    quality: dict[str, float | int]
-
-    preview: list[dict[str, Any]]
+class ActiveDatasetResponse(BaseModel):
+    active: bool
+    dataset: DatasetProfileDetail | None = None
