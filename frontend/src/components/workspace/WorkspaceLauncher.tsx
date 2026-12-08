@@ -9,34 +9,37 @@ import {
   CheckCircle2,
   Command,
   Compass,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { navigation, type NavItem } from "../../config/navigation";
 import { accentThemes } from "../../config/theme";
+import { useTheme } from "../../hooks/useTheme";
 
 const moduleCapabilities: Record<string, string[]> = {
   dashboard: [
-    "Real-time KPI monitoring",
-    "Executive summary metrics",
-    "Live activity feed",
+    "Executive financial KPI band & sparklines",
+    "Interactive revenue, cost & margin charts",
+    "Actionable AI business insights panel",
   ],
   upload: [
-    "CSV & Excel dataset import",
-    "Schema auto-detection",
-    "Data health validation",
+    "CSV dataset import & switching",
+    "Schema auto-detection & mapping",
+    "Data health validation & cleaning",
   ],
   analytics: [
     "Multivariate trend exploration",
-    "Custom BI chart builder",
-    "Segment breakdown",
+    "Regional & category coverage",
+    "Schema mapping inspection",
   ],
   forecast: [
     "Predictive revenue modeling",
     "Demand & sales trends",
-    "ML confidence scores",
+    "Scenario readiness insights",
   ],
   "ai-insights": [
     "Generative recommendations",
-    "Automated anomaly alerts",
+    "Dataset-grounded KPI insights",
     "Strategic action items",
   ],
   "decision-intelligence": [
@@ -45,19 +48,20 @@ const moduleCapabilities: Record<string, string[]> = {
     "Risk & trade-off evaluation",
   ],
   reports: [
-    "Executive PDF/CSV export",
-    "Scheduled email digests",
-    "Custom report templates",
+    "Data quality readiness summaries",
+    "Active library governance",
+    "Strategic briefing shortcuts",
   ],
   settings: [
-    "User profile & security",
-    "Workspace team permissions",
-    "API & integration keys",
+    "Warm Ivory / Midnight Navy theme",
+    "Dataset persistence status",
+    "Platform runtime configuration",
   ],
 };
 
 export default function WorkspaceLauncher() {
   const navigate = useNavigate();
+  const { isDark, toggleTheme } = useTheme();
   const [activeIndex, setActiveIndex] = useState(0);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [isLaunching, setIsLaunching] = useState(false);
@@ -104,21 +108,17 @@ export default function WorkspaceLauncher() {
     <motion.div
       animate={{
         opacity: isLaunching ? 0 : 1,
-        scale: isLaunching ? 1.03 : 1,
-        filter: isLaunching ? "blur(6px)" : "blur(0px)",
+        scale: isLaunching ? 1.02 : 1,
       }}
-      transition={{ duration: 0.22, ease: "easeInOut" }}
-      className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#080808] font-sans text-[#F5F5F5] select-none"
+      transition={{ duration: 0.2, ease: "easeInOut" }}
+      className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#F4F2ED] font-sans text-[#172A3A] dark:bg-[#0B1620] dark:text-[#FFFFFF] select-none transition-colors duration-200"
     >
-      {/* Background Subtle Mesh & Ambient Lighting */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(230,57,70,0.12),_transparent_65%),radial-gradient(ellipse_at_bottom_right,_rgba(23,24,27,0.9),_transparent_70%)]" />
-
       {/* Top Navbar Header */}
-      <header className="relative z-20 flex h-20 items-center justify-between px-8 md:px-12 border-b border-[#252529]/60">
+      <header className="glass-panel relative z-20 flex h-20 items-center justify-between border-x-0 border-t-0 border-b px-8 md:px-12">
         <div className="flex items-center gap-4">
           <Link
             to="/"
-            className="group flex h-10 w-10 items-center justify-center rounded-xl border border-[#252529] bg-[#111214] text-[#9A9A9A] shadow-2xs transition hover:border-slate-700 hover:bg-[#17181B] hover:text-[#F5F5F5]"
+            className="btn-glass-secondary group flex h-10 w-10 items-center justify-center rounded-lg"
             title="Return to Landing Page"
             aria-label="Return to Landing Page"
           >
@@ -129,46 +129,61 @@ export default function WorkspaceLauncher() {
           </Link>
 
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E63946] font-bold text-white shadow-xs">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#172A3A] font-bold text-[#FFFFFF] dark:bg-[#315CFF]">
               D
             </div>
             <div>
-              <span className="text-base font-extrabold tracking-tight text-[#F5F5F5]">
+              <span className="text-base font-extrabold tracking-tight">
                 DecisioAI
               </span>
-              <span className="ml-2.5 rounded-full border border-[#E63946]/30 bg-[#2A1215] px-2.5 py-0.5 text-[11px] font-semibold text-[#FF3B30]">
+              <span className="ml-2.5 rounded-md border border-[#315CFF]/25 bg-[#315CFF]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#315CFF] dark:border-[#315CFF]/40 dark:bg-[#315CFF]/20 dark:text-[#A3B8FF]">
                 Workspace Launcher
               </span>
             </div>
           </div>
         </div>
 
-        {/* Shortcut Hint */}
-        <div className="hidden items-center gap-2 text-xs text-[#9A9A9A] md:flex">
-          <span className="flex items-center gap-1 rounded-md border border-[#252529] bg-[#111214] px-2 py-1 font-mono text-[11px] text-[#F5F5F5] shadow-2xs">
-            <Command size={12} /> ↑ ↓
-          </span>
-          <span>hover or use keys to navigate</span>
-          <span className="mx-1 text-[#252529]">•</span>
-          <span className="flex items-center gap-1 rounded-md border border-[#252529] bg-[#111214] px-2 py-1 font-mono text-[11px] text-[#F5F5F5] shadow-2xs">
-            Enter
-          </span>
-          <span>to launch</span>
+        {/* Shortcut Hint & Theme Switch */}
+        <div className="flex items-center gap-4">
+          <div className="hidden items-center gap-2 text-xs text-[#87939A] md:flex">
+            <span className="glass-inset flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[11px] text-[#172A3A] dark:text-[#FFFFFF]">
+              <Command size={12} /> ↑ ↓
+            </span>
+            <span>hover or use keys to navigate</span>
+            <span className="mx-1 opacity-40">&bull;</span>
+            <span className="glass-inset flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[11px] text-[#172A3A] dark:text-[#FFFFFF]">
+              Enter
+            </span>
+            <span>to launch</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="btn-glass-secondary flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold"
+            aria-label={isDark ? "Switch to Warm Ivory light mode" : "Switch to Midnight Navy dark mode"}
+          >
+            {isDark ? (
+              <Sun size={14} className="text-[#F28C6B]" />
+            ) : (
+              <Moon size={14} className="text-[#315CFF]" />
+            )}
+            <span className="hidden sm:inline">{isDark ? "Light" : "Dark"}</span>
+          </button>
         </div>
       </header>
 
       {/* Main Interactive Spatial Workspace composition */}
       <main className="relative z-10 mx-auto flex flex-1 w-full max-w-7xl items-center px-6 py-6 lg:px-12">
         <div className="grid w-full items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          
           {/* Left Column: Interactive Module Selection List */}
           <div className="space-y-3 lg:col-span-6 xl:col-span-6">
             <div className="mb-4">
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#FF3B30]">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#315CFF] dark:text-[#F28C6B]">
                 <Compass size={14} />
                 <span>Select Destination</span>
               </div>
-              <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-[#F5F5F5] sm:text-4xl">
+              <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">
                 Choose your workspace
               </h1>
             </div>
@@ -186,14 +201,14 @@ export default function WorkspaceLauncher() {
                     onMouseLeave={() => setHoveredIndex(null)}
                     onClick={() => handleLaunch(item.path)}
                     animate={{
-                      x: isFocused ? 14 : 0,
-                      scale: isFocused ? 1.02 : 0.985,
-                      opacity: isFocused ? 1 : 0.4,
+                      x: isFocused ? 10 : 0,
+                      scale: isFocused ? 1.01 : 0.99,
+                      opacity: isFocused ? 1 : 0.68,
                     }}
                     transition={{
                       type: "spring",
                       stiffness: 350,
-                      damping: 28,
+                      damping: 30,
                     }}
                     className="cursor-pointer"
                   >
@@ -203,18 +218,17 @@ export default function WorkspaceLauncher() {
                         e.preventDefault();
                         handleLaunch(item.path);
                       }}
-                      className={`group relative flex items-center justify-between rounded-2xl p-4 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 ${
+                      className={`group relative flex items-center justify-between rounded-xl p-3.5 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-[#315CFF]/50 ${
                         isFocused
-                          ? `border ${itemTheme.launcherBorder} ${itemTheme.launcherItemBg} bg-[#111214] shadow-xl ${itemTheme.launcherShadow}`
-                          : "border border-transparent bg-transparent hover:border-[#252529] hover:bg-[#111214]/40"
+                          ? `border ${itemTheme.launcherBorder} bg-[#FFFFFF] shadow-sm dark:bg-[#132331]`
+                          : "border border-transparent bg-transparent hover:border-[#172A3A]/10 hover:bg-[#FFFFFF]/65 dark:hover:border-white/[0.08] dark:hover:bg-[#132331]/65"
                       }`}
                       aria-selected={isFocused}
                     >
-                      {/* Active Indicator Bar */}
                       {isFocused && (
                         <motion.div
                           layoutId="launcherActiveBar"
-                          className={`absolute left-0 top-3 bottom-3 w-1.5 rounded-r-full ${itemTheme.navIndicator}`}
+                          className={`absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-r ${itemTheme.navIndicator}`}
                           transition={{
                             type: "spring",
                             stiffness: 400,
@@ -224,44 +238,32 @@ export default function WorkspaceLauncher() {
                       )}
 
                       <div className="flex items-center gap-4">
-                        {/* Number Index */}
                         <span
                           className={`font-mono text-xs font-bold transition-colors ${
-                            isFocused ? itemTheme.navIconActive : "text-slate-600"
+                            isFocused ? itemTheme.navIconActive : "text-[#87939A]"
                           }`}
                         >
                           0{index + 1}
                         </span>
 
-                        {/* Icon Badge */}
-                        <motion.div
-                          animate={{
-                            scale: isFocused ? 1.1 : 1,
-                          }}
-                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all ${
+                        <div
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-all ${
                             isFocused
                               ? itemTheme.launcherIconBg
-                              : "bg-[#17181B] text-slate-500 group-hover:bg-[#252529] group-hover:text-slate-300"
+                              : "bg-[#EAE6DD] text-[#536471] dark:bg-[#172A3A] dark:text-[#87939A]"
                           }`}
                         >
-                          <Icon size={20} />
-                        </motion.div>
+                          <Icon size={18} />
+                        </div>
 
-                        {/* Module Name & Tagline */}
                         <div>
-                          <h3
-                            className={`text-lg font-bold transition-colors ${
-                              isFocused ? "text-[#F5F5F5]" : "text-slate-400"
-                            }`}
-                          >
-                            {item.label}
-                          </h3>
+                          <h3 className="text-base font-bold">{item.label}</h3>
                           {isFocused && (
                             <motion.p
                               initial={{ opacity: 0, height: 0 }}
                               animate={{ opacity: 1, height: "auto" }}
                               exit={{ opacity: 0, height: 0 }}
-                              className="mt-0.5 text-xs text-[#9A9A9A] line-clamp-1"
+                              className="mt-0.5 text-xs text-[#536471] dark:text-[#B9C3CA] line-clamp-1"
                             >
                               {item.description}
                             </motion.p>
@@ -269,15 +271,14 @@ export default function WorkspaceLauncher() {
                         </div>
                       </div>
 
-                      {/* Right Launch Trigger Icon */}
                       <div
                         className={`flex h-8 w-8 items-center justify-center rounded-lg transition-all ${
                           isFocused
-                            ? `${itemTheme.launcherItemBg} ${itemTheme.navIconActive} opacity-100`
+                            ? `${itemTheme.navIconActive} opacity-100`
                             : "opacity-0 group-hover:opacity-60"
                         }`}
                       >
-                        <ChevronRight size={18} />
+                        <ChevronRight size={17} />
                       </div>
                     </Link>
                   </motion.div>
@@ -291,55 +292,54 @@ export default function WorkspaceLauncher() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeItem.id}
-                initial={{ opacity: 0, x: 24, scale: 0.97 }}
+                initial={{ opacity: 0, x: 18, scale: 0.98 }}
                 animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={{ opacity: 0, x: -24, scale: 0.97 }}
-                transition={{ duration: 0.22, ease: "easeOut" }}
-                className="relative overflow-hidden rounded-3xl border border-[#252529] bg-[#111214] p-8 shadow-2xl shadow-black/80"
+                exit={{ opacity: 0, x: -18, scale: 0.98 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
+                className="glass-card relative overflow-hidden rounded-xl p-8"
               >
-                {/* Decorative Accent Header Line */}
-                <div className={`absolute left-0 top-0 h-1.5 w-full ${activeTheme.navIndicator}`} />
+                <div className={`absolute left-0 top-0 h-[3px] w-full ${activeTheme.navIndicator}`} />
 
                 <div className="relative">
-                  {/* Badge & Index */}
                   <div className="flex items-center justify-between">
-                    <span className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-semibold ${activeTheme.launcherBadgeBg} ${activeTheme.launcherBadgeText}`}>
-                      <Sparkles size={14} className={activeTheme.navIconActive} />
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1 text-xs font-semibold ${activeTheme.launcherBadgeBg} ${activeTheme.launcherBadgeText}`}
+                    >
+                      <Sparkles size={13} className={activeTheme.navIconActive} />
                       Module 0{focusedIndex + 1} of 08
                     </span>
 
-                    <span className="font-mono text-xs font-bold text-slate-600">
+                    <span className="font-mono text-xs font-bold text-[#87939A]">
                       {activeItem.id.toUpperCase()}
                     </span>
                   </div>
 
-                  {/* Icon & Title */}
                   <div className="mt-8 flex items-center gap-5">
-                    <div className={`flex h-16 w-16 items-center justify-center rounded-2xl ${activeTheme.launcherIconBg}`}>
+                    <div
+                      className={`flex h-14 w-14 items-center justify-center rounded-xl ${activeTheme.launcherIconBg}`}
+                    >
                       {(() => {
                         const ActiveIcon = activeItem.icon;
-                        return <ActiveIcon size={32} />;
+                        return <ActiveIcon size={28} />;
                       })()}
                     </div>
 
                     <div>
-                      <h2 className="text-3xl font-extrabold tracking-tight text-[#F5F5F5]">
+                      <h2 className="text-3xl font-extrabold tracking-tight">
                         {activeItem.label}
                       </h2>
                       <p className={`mt-1 text-xs font-medium ${activeTheme.navIconActive}`}>
-                        DecisioAI Core Suite
+                        DecisioAI Midnight Atelier Suite
                       </p>
                     </div>
                   </div>
 
-                  {/* Comprehensive Description */}
-                  <p className="mt-6 text-sm leading-relaxed text-[#9A9A9A]">
+                  <p className="mt-6 text-sm leading-relaxed text-[#536471] dark:text-[#B9C3CA]">
                     {activeItem.description}
                   </p>
 
-                  {/* Module Capabilities List */}
-                  <div className="mt-8 space-y-3 border-t border-[#252529] pt-6">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <div className="mt-8 space-y-3 border-t border-[#172A3A]/10 dark:border-white/[0.08] pt-6">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#87939A]">
                       Key Capabilities
                     </span>
 
@@ -351,12 +351,9 @@ export default function WorkspaceLauncher() {
                           "High-throughput analysis",
                         ]
                       ).map((capability, idx) => (
-                        <div
-                          key={idx}
-                          className="flex items-center gap-3 text-xs text-[#F5F5F5]"
-                        >
+                        <div key={idx} className="flex items-center gap-3 text-xs">
                           <CheckCircle2
-                            size={16}
+                            size={15}
                             className={`shrink-0 ${activeTheme.navIconActive}`}
                           />
                           <span className="font-medium">{capability}</span>
@@ -365,17 +362,16 @@ export default function WorkspaceLauncher() {
                     </div>
                   </div>
 
-                  {/* Launch CTA Trigger Button */}
-                  <div className="mt-10 border-t border-[#252529] pt-6">
+                  <div className="mt-10 border-t border-[#172A3A]/10 dark:border-white/[0.08] pt-6">
                     <button
                       onClick={() => handleLaunch(activeItem.path)}
-                      className={`group flex w-full items-center justify-between rounded-2xl px-6 py-4 font-semibold text-white transition-all duration-200 hover:shadow-lg ${activeTheme.launcherButtonBg} ${activeTheme.launcherButtonHover}`}
+                      className="btn-cobalt group flex w-full items-center justify-between rounded-lg px-6 py-4 font-semibold"
                     >
                       <span className="text-sm">Launch {activeItem.label}</span>
-                      <div className="flex items-center gap-2 text-xs font-normal opacity-90">
+                      <div className="flex items-center gap-2 text-xs font-medium opacity-90">
                         <span>Open Workspace</span>
                         <ArrowRight
-                          size={18}
+                          size={17}
                           className="transition-transform group-hover:translate-x-1"
                         />
                       </div>
@@ -385,15 +381,16 @@ export default function WorkspaceLauncher() {
               </motion.div>
             </AnimatePresence>
           </div>
-
         </div>
       </main>
 
       {/* Bottom Footer Status Bar */}
-      <footer className="relative z-20 flex h-14 items-center justify-between border-t border-[#252529]/60 px-8 text-xs text-slate-500 md:px-12">
+      <footer className="glass-panel relative z-20 flex h-14 items-center justify-between border-x-0 border-b-0 border-t px-8 text-xs text-[#87939A] md:px-12">
         <div className="flex items-center gap-3">
-          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="font-medium text-slate-400">DecisioAI Platform Ready</span>
+          <span className="h-2 w-2 rounded-full bg-[#315CFF]" />
+          <span className="font-medium text-[#172A3A] dark:text-[#FFFFFF]">
+            DecisioAI Atelier Ready
+          </span>
         </div>
 
         <div>

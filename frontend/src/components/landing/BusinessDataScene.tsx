@@ -2,18 +2,24 @@ import { useRef, useMemo, useState, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
-// Category palette mapping for Dark Decision Intelligence (Primary: Red)
+// Midnight Atelier palette for 3D Business Data Visualization
 const CATEGORY_COLORS = [
-  "#E63946", // Primary Red
-  "#FF3B30", // Bright Red
-  "#10b981", // Revenue (Emerald)
-  "#f59e0b", // Demand (Amber)
-  "#8b5cf6", // Customers (Violet)
-  "#5E2025", // Dark Muted Red
+  "#315CFF", // Electric Cobalt
+  "#172A3A", // Midnight Navy
+  "#F28C6B", // Tangerine
+  "#87939A", // Slate Grey
+  "#5D7FFF", // Soft Cobalt
+  "#26435A", // Steel Navy
 ];
 
 interface BusinessDataSceneProps {
   isTransitioning?: boolean;
+  isDark?: boolean;
+}
+
+function seededValue(seed: number): number {
+  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+  return x - Math.floor(x);
 }
 
 // 1. Interactive 3D Bar Chart Grid Component
@@ -33,12 +39,13 @@ function DataTerrainBars({
 
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        const x = (c - cols / 2) * 0.75 + (Math.random() * 0.2 - 0.1);
-        const z = (r - rows / 2) * 0.75 + (Math.random() * 0.2 - 0.1);
+        const s = r * 31 + c * 17 + 1;
+        const x = (c - cols / 2) * 0.75 + (seededValue(s) * 0.2 - 0.1);
+        const z = (r - rows / 2) * 0.75 + (seededValue(s + 1) * 0.2 - 0.1);
         const color = CATEGORY_COLORS[(r + c) % CATEGORY_COLORS.length];
-        const baseHeight = 0.4 + Math.random() * 0.8;
-        const speed = 0.8 + Math.random() * 1.2;
-        const phase = Math.random() * Math.PI * 2;
+        const baseHeight = 0.4 + seededValue(s + 2) * 0.8;
+        const speed = 0.8 + seededValue(s + 3) * 1.2;
+        const phase = seededValue(s + 4) * Math.PI * 2;
 
         items.push({ x, z, color, baseHeight, speed, phase });
       }
@@ -104,16 +111,17 @@ function DataNodesAndPaths({
   const { nodes, lineGeometry, particles } = useMemo(() => {
     const pts = [];
     for (let i = 0; i < nodeCount; i++) {
+      const s = (i + 1) * 23;
       pts.push({
         position: new THREE.Vector3(
-          (Math.random() - 0.5) * 6,
-          (Math.random() - 0.5) * 3 + 0.5,
-          (Math.random() - 0.5) * 4
+          (seededValue(s) - 0.5) * 6,
+          (seededValue(s + 1) - 0.5) * 3 + 0.5,
+          (seededValue(s + 2) - 0.5) * 4
         ),
         color: CATEGORY_COLORS[i % CATEGORY_COLORS.length],
-        speed: 0.5 + Math.random() * 0.8,
-        phase: Math.random() * Math.PI * 2,
-        scale: 0.08 + Math.random() * 0.06,
+        speed: 0.5 + seededValue(s + 3) * 0.8,
+        phase: seededValue(s + 4) * Math.PI * 2,
+        scale: 0.08 + seededValue(s + 5) * 0.06,
       });
     }
 
@@ -146,11 +154,12 @@ function DataNodesAndPaths({
     for (let k = 0; k < (isMobile ? 12 : 25); k++) {
       const source = pts[k % pts.length].position;
       const target = pts[(k + 1) % pts.length].position;
+      const s = (k + 1) * 41;
       particleList.push({
         source,
         target,
-        progress: Math.random(),
-        speed: 0.2 + Math.random() * 0.4,
+        progress: seededValue(s),
+        speed: 0.2 + seededValue(s + 1) * 0.4,
         color: CATEGORY_COLORS[k % CATEGORY_COLORS.length],
       });
     }
@@ -205,7 +214,7 @@ function DataNodesAndPaths({
 
       {/* Connected Lines */}
       <lineSegments geometry={lineGeometry}>
-        <lineBasicMaterial color="#94a3b8" transparent opacity={0.2} />
+        <lineBasicMaterial color="#87939A" transparent opacity={0.28} />
       </lineSegments>
 
       {/* Moving Particles */}
@@ -240,24 +249,28 @@ function CameraController({ isTransitioning }: { isTransitioning?: boolean }) {
 }
 
 // Main Canvas Scene Container
-export default function BusinessDataScene({ isTransitioning }: BusinessDataSceneProps) {
-  const [isMobile, setIsMobile] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+export default function BusinessDataScene({
+  isTransitioning,
+  isDark = false,
+}: BusinessDataSceneProps) {
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 768
+  );
+  const [prefersReducedMotion] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
     window.addEventListener("resize", checkMobile);
-
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReducedMotion(mediaQuery.matches);
-
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
   if (prefersReducedMotion) {
     return (
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_right,_rgba(59,130,246,0.12),_transparent_60%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_right,_rgba(49,92,255,0.14),_transparent_60%)]" />
     );
   }
 
@@ -268,13 +281,18 @@ export default function BusinessDataScene({ isTransitioning }: BusinessDataScene
         dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: true }}
       >
-        <ambientLight intensity={0.6} />
+        <ambientLight intensity={isDark ? 0.65 : 0.9} />
         <directionalLight position={[5, 8, 5]} intensity={1.0} />
-        <pointLight position={[-4, 3, -2]} intensity={0.8} color="#E63946" />
+        <pointLight position={[-4, 3, -2]} intensity={0.8} color="#315CFF" />
 
         {/* Subtle Spatial Grid Floor */}
         <gridHelper
-          args={[16, 20, "#252529", "#17181B"]}
+          args={[
+            16,
+            20,
+            isDark ? "#233C52" : "#D6D1C7",
+            isDark ? "#172A3A" : "#EAE6DD",
+          ]}
           position={[0, -1.2, 0]}
         />
 
